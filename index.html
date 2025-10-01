@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة XO - تيك تاك تو</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #fdbb2d;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .player {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .player-icon {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .player-x .player-icon {
+            color: #ff5252;
+        }
+        
+        .player-o .player-icon {
+            color: #4fc3f7;
+        }
+        
+        .game-status {
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 10px 20px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 10px;
+            margin: 20px auto;
+            max-width: 400px;
+        }
+        
+        .cell {
+            aspect-ratio: 1;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .cell:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .cell.x {
+            color: #ff5252;
+        }
+        
+        .cell.o {
+            color: #4fc3f7;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        #restart-btn {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        #restart-btn:hover {
+            background-color: #45a049;
+            transform: translateY(-3px);
+        }
+        
+        #new-game-btn {
+            background-color: #2196f3;
+            color: white;
+        }
+        
+        #new-game-btn:hover {
+            background-color: #0b7dda;
+            transform: translateY(-3px);
+        }
+        
+        .connection-status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .connected {
+            background-color: rgba(76, 175, 80, 0.3);
+            color: #a5d6a7;
+        }
+        
+        .disconnected {
+            background-color: rgba(244, 67, 54, 0.3);
+            color: #ffab91;
+        }
+        
+        .instructions {
+            margin-top: 30px;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .instructions h2 {
+            margin-bottom: 10px;
+            color: #fdbb2d;
+        }
+        
+        .instructions ol {
+            padding-right: 20px;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 600px) {
+            .game-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>لعبة XO (تيك تاك تو)</h1>
+        <p>العب مع صديقك عبر الإنترنت!</p>
+    </header>
+    
+    <div class="container">
+        <div class="game-info">
+            <div class="player player-x">
+                <span class="player-icon">X</span>
+                <span>اللاعب X</span>
+            </div>
+            <div class="game-status" id="status">جاري إعداد اللعبة...</div>
+            <div class="player player-o">
+                <span class="player-icon">O</span>
+                <span>اللاعب O</span>
+            </div>
+        </div>
+        
+        <div class="game-board" id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="restart-btn">إعادة اللعبة</button>
+            <button id="new-game-btn">بدء لعبة جديدة</button>
+        </div>
+        
+        <div class="connection-status" id="connection-status">
+            جاري الاتصال...
+        </div>
+        
+        <div class="instructions">
+            <h2>كيفية اللعب:</h2>
+            <ol>
+                <li>انقر على زر "بدء لعبة جديدة" لإنشاء غرفة لعب</li>
+                <li>شارك رابط اللعبة مع صديقك</li>
+                <li>اللاعب X يبدأ أولاً، ثم يتناوب اللاعبون</li>
+                <li>الفائز هو من يستطيع تشكيل خط من 3 رموز متشابهة (أفقي، عمودي، أو قطري)</li>
+                <li>انقر على "إعادة اللعبة" للعب مرة أخرى مع نفس الخصم</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // حالة اللعبة
+        const gameState = {
+            board: ['', '', '', '', '', '', '', '', ''],
+            currentPlayer: 'X',
+            gameOver: false,
+            winner: null,
+            playerId: null,
+            gameId: null,
+            isConnected: false
+        };
+
+        // عناصر DOM
+        const boardElement = document.getElementById('board');
+        const statusElement = document.getElementById('status');
+        const restartBtn = document.getElementById('restart-btn');
+        const newGameBtn = document.getElementById('new-game-btn');
+        const connectionStatusElement = document.getElementById('connection-status');
+
+        // تهيئة اللعبة
+        function initGame() {
+            // إضافة مستمعي الأحداث للخلايا
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                cell.addEventListener('click', handleCellClick);
+            });
+            
+            // إضافة مستمعي الأحداث للأزرار
+            restartBtn.addEventListener('click', restartGame);
+            newGameBtn.addEventListener('click', createNewGame);
+            
+            // محاكاة الاتصال بالخادم (في تطبيق حقيقي، سيتم الاتصال بخادم فعلي)
+            simulateConnection();
+        }
+
+        // محاكاة الاتصال بالخادم
+        function simulateConnection() {
+            setTimeout(() => {
+                gameState.isConnected = true;
+                connectionStatusElement.textContent = "متصل - جاهز للعب";
+                connectionStatusElement.className = "connection-status connected";
+                statusElement.textContent = "انقر على 'بدء لعبة جديدة' لبدء اللعب";
+            }, 2000);
+        }
+
+        // إنشاء لعبة جديدة
+        function createNewGame() {
+            if (!gameState.isConnected) {
+                alert("جاري الاتصال بالخادم، يرجى الانتظار...");
+                return;
+            }
+            
+            // توليد معرف فريد للعبة
+            gameState.gameId = 'game_' + Math.random().toString(36).substr(2, 9);
+            gameState.playerId = 'player_' + Math.random().toString(36).substr(2, 9);
+            
+            // إعادة تعيين حالة اللعبة
+            resetGame();
+            
+            // تحديث واجهة المستخدم
+            statusElement.textContent = "أنت اللاعب X - دورك للعب";
+            
+            // في تطبيق حقيقي، سيتم إرسال طلب لإنشاء لعبة جديدة إلى الخادم
+            alert(`تم إنشاء لعبة جديدة! شارك هذا الرابط مع صديقك: ${window.location.href}?game=${gameState.gameId}`);
+        }
+
+        // التعامل مع النقر على الخلية
+        function handleCellClick(event) {
+            if (!gameState.gameId || gameState.gameOver) return;
+            
+            const cellIndex = parseInt(event.target.getAttribute('data-index'));
+            
+            // التحقق مما إذا كانت الخلية فارغة
+            if (gameState.board[cellIndex] !== '') return;
+            
+            // تحديث اللوحة
+            gameState.board[cellIndex] = gameState.currentPlayer;
+            event.target.textContent = gameState.currentPlayer;
+            event.target.classList.add(gameState.currentPlayer.toLowerCase());
+            
+            // التحقق من وجود فائز
+            checkWinner();
+            
+            if (!gameState.gameOver) {
+                // تبديل اللاعب
+                gameState.currentPlayer = gameState.currentPlayer === 'X' ? 'O' : 'X';
+                updateStatus();
+                
+                // في تطبيق حقيقي، سيتم إرسال الحركة إلى الخادم
+                // sendMoveToServer(cellIndex);
+            }
+        }
+
+        // التحقق من وجود فائز
+        function checkWinner() {
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // صفوف
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // أعمدة
+                [0, 4, 8], [2, 4, 6]             // أقطار
+            ];
+            
+            for (const pattern of winPatterns) {
+                const [a, b, c] = pattern;
+                if (gameState.board[a] && 
+                    gameState.board[a] === gameState.board[b] && 
+                    gameState.board[a] === gameState.board[c]) {
+                    
+                    gameState.gameOver = true;
+                    gameState.winner = gameState.board[a];
+                    statusElement.textContent = `اللاعب ${gameState.winner} فاز!`;
+                    highlightWinningCells(pattern);
+                    return;
+                }
+            }
+            
+            // التحقق من التعادل
+            if (!gameState.board.includes('')) {
+                gameState.gameOver = true;
+                statusElement.textContent = "تعادل!";
+            }
+        }
+
+        // تلوين الخلايا الفائزة
+        function highlightWinningCells(pattern) {
+            pattern.forEach(index => {
+                const cell = document.querySelector(`.cell[data-index="${index}"]`);
+                cell.style.backgroundColor = 'rgba(76, 175, 80, 0.3)';
+            });
+        }
+
+        // تحديث حالة اللعبة
+        function updateStatus() {
+            if (gameState.gameOver) return;
+            
+            statusElement.textContent = `دور اللاعب ${gameState.currentPlayer}`;
+        }
+
+        // إعادة تعيين اللعبة
+        function resetGame() {
+            gameState.board = ['', '', '', '', '', '', '', '', ''];
+            gameState.currentPlayer = 'X';
+            gameState.gameOver = false;
+            gameState.winner = null;
+            
+            // إعادة تعيين واجهة المستخدم
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('x', 'o');
+                cell.style.backgroundColor = '';
+            });
+            
+            updateStatus();
+        }
+
+        // إعادة تشغيل اللعبة
+        function restartGame() {
+            if (!gameState.gameId) {
+                alert("يجب إنشاء لعبة جديدة أولاً!");
+                return;
+            }
+            
+            resetGame();
+            
+            // في تطبيق حقيقي، سيتم إرسال طلب إعادة التشغيل إلى الخادم
+        }
+
+        // بدء اللعبة عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
